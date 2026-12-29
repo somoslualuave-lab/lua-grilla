@@ -104,12 +104,46 @@ code{font-size:12px;word-break:break-all;background:#fff;border:1px solid var(--
 .chk input{width:18px;height:18px;accent-color:var(--n)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--n);color:var(--c);padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .2s;z-index:30}
 .toast.on{opacity:1}
+.cell .wd{display:none}
+.cell.today{box-shadow:0 0 0 2px var(--g)}
 @media (max-width:820px){
- .days{grid-template-columns:1fr 1fr}
- .dow{display:none}
- .cell.empty{display:none}
- .flexbox{grid-template-columns:1fr 1fr}
- .md{grid-template-columns:1fr}
+ header{padding:18px 12px 0}
+ header .brand{font-size:24px}
+ header .sub{font-size:11px;letter-spacing:.18em}
+ .tabs{margin-top:14px;gap:2px}
+ .tabs button{padding:10px 10px;font-size:13px}
+ .bar{padding:0 14px;margin-top:12px;gap:8px}
+ .legend{font-size:12px;gap:5px 10px}
+ .progbar{width:90px}
+ main{padding:6px 12px 40px}
+ .week{margin-top:18px}
+ .week h2{font-size:15px}
+ .days{grid-template-columns:1fr;gap:8px}
+ .dow,.cell.empty{display:none}
+ .multi{gap:8px}
+ .cell{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:12px;padding:8px;border-radius:12px}
+ .cell:hover{transform:none;box-shadow:none}
+ .cell .th{grid-column:1;grid-row:1/4;border-radius:7px;align-self:start}
+ .cell .top{grid-column:2;padding:2px 0 0;font-size:13px}
+ .cell .num{font-size:15px}
+ .cell .wd{display:inline;font:600 12px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gd);margin-right:6px}
+ .cell .ti{grid-column:2;padding:4px 0 2px;min-height:0;font-size:14.5px;line-height:1.3}
+ .cell .stories{grid-column:2;padding:4px 0 0;flex-wrap:wrap}
+ .chip{font-size:8.5px;padding:2px 5px;left:4px;top:4px;letter-spacing:.06em}
+ .n-slides{font-size:10px;right:4px;top:4px}
+ .play i{width:28px;height:28px}
+ .play i:after{border-left-width:10px;border-top-width:6px;border-bottom-width:6px}
+ .done-badge span{font-size:9px;padding:4px 7px}
+ .flexbox{grid-template-columns:1fr}
+ .ov{padding:8px 6px}
+ .md{grid-template-columns:1fr;border-radius:12px}
+ .vis img{max-height:60vh;object-fit:contain}
+ .info{padding:18px 16px 22px}
+ .info h3{font-size:19px}
+ .md .x{background:rgba(246,241,231,.9);border-radius:50%;width:38px;height:38px;right:8px;top:8px;line-height:1}
+ .feedwrap{margin-top:12px}
+ .prof{padding:14px}
+ .av{width:62px;height:62px;font-size:16px}
 }
 </style>
 </head>
@@ -157,14 +191,14 @@ function thumbHTML(it,lbl){
 }
 function cellHTML(it,d){
  const sts=it.st.map(s=>s.f?`<img src="${s.t}" alt="">`:'<span class="sx">↺</span>').join('');
- const num=d?`${d.getDate()} ${MES[d.getMonth()]}`:'—';
- return `<div class="cell ${done[it.md]?'done':''} ${it.tipo==='Anuncio'?'ad':''} ${it.todo?'todo':''}" data-i="${it.i}">
+ const num=d?`<span class="wd">${DOW[(d.getDay()+6)%7]}</span>${d.getDate()} ${MES[d.getMonth()]}`:'—';const isT=d&&key(d)===key(new Date());
+ return `<div class="cell ${isT?'today':''} ${done[it.md]?'done':''} ${it.tipo==='Anuncio'?'ad':''} ${it.todo?'todo':''}" data-i="${it.i}">
   <div class="top"><span class="num">${num}</span><span class="hr">${esc(it.hora)}</span></div>
   ${thumbHTML(it)}<div class="ti">${esc(it.tit)}</div>
   ${it.st.length?`<div class="stories">${sts}<em>${it.tipo==='Anuncio'?'versión vertical':it.st.length+' historia'+(it.st.length>1?'s':'')}</em></div>`:''}</div>`;
 }
 function renderCal(){
- let h='',d=new Date(2026,11,7),w=1;const end=new Date(2027,0,24);
+ let h='',d=new Date(2026,11,7),w=1;const end=new Date(2027,0,31);
  while(d<end){
   const a=new Date(d),b=new Date(d);b.setDate(b.getDate()+6);
   h+=`<section class="week"><h2>Semana ${w}<small>${a.getDate()} ${MES[a.getMonth()]} – ${b.getDate()} ${MES[b.getMonth()]}</small></h2><div class="days">`;
@@ -180,7 +214,7 @@ function renderFeed(){
  const list=[...dated].sort((p,q)=>(dateOf(p.md)-dateOf(q.md))||(mins(p.hora)-mins(q.hora))).reverse();
  document.getElementById('feed').innerHTML=`<div class="feedwrap">
   <div class="prof"><div class="av">LÚA</div><div><b>somoslualua</b><p>Collares hechos a mano · Caracas</p></div></div>
-  <div class="note">Así quedará tu perfil el 21 de enero: lo más reciente arriba a la izquierda. Toca cualquier cuadro para ver su copy.</div>
+  <div class="note">Así quedará tu perfil el 26 de enero: lo más reciente arriba a la izquierda. Toca cualquier cuadro para ver su copy.</div>
   <div class="ig">${list.map(it=>`<div data-i="${it.i}" class="${done[it.md]?'done':''}" style="position:relative">${thumbHTML(it,true)}</div>`).join('')}</div></div>`;
 }
 function prog(){const n=dated.filter(x=>done[x.md]).length;pc.textContent=n;pt.textContent=dated.length;pb.style.width=(100*n/dated.length)+'%'}
@@ -207,6 +241,7 @@ function openItem(i){
 }
 function setSlide(k){if(!cur)return;sl=(k+cur.slides.length)%cur.slides.length;slide.src=cur.slides[sl];const c=document.getElementById('cnt');if(c)c.textContent=`${sl+1} / ${cur.slides.length}`}
 function rerender(){renderCal();renderFeed();prog()}
+setTimeout(()=>{const t=document.querySelector('.cell.today');if(t&&window.innerWidth<=820)t.closest('.week').scrollIntoView({block:'start'})},60);
 document.addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('.tabs button')){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===t));cal.hidden=t.dataset.v!=='cal';feed.hidden=t.dataset.v!=='feed';return}
